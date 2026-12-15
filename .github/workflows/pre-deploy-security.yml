@@ -23,7 +23,6 @@ defaults:
   run:
     shell: bash
 
-
 # ============================================================
 # STAGE 1
 # Build Artifact + SCA + SBOM
@@ -186,7 +185,6 @@ jobs:
 
           # SECURITY GATE
           exit-code: "1"
-
 
   # ==========================================================
   # STAGE 2
@@ -352,7 +350,6 @@ jobs:
           ignore-unfixed: true
 
           exit-code: "1"
-
 
   # ==========================================================
   # STAGE 3
@@ -550,7 +547,6 @@ jobs:
             --yes \
             "${IMAGE}@${DIGEST}"
 
-
   # ==========================================================
   # DEPLOY
   # Cloudflare Pages
@@ -564,8 +560,7 @@ jobs:
 
     if: github.event_name != 'pull_request'
 
-    environment:
-      cloudflare
+    environment: cloudflare
 
     permissions:
       contents: read
