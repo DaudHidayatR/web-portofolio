@@ -1,44 +1,23 @@
 # Daud Hidayat Ramadhan
 
-> DevSecOps and Backend Engineer portfolio focused on Secure SDLC, CI/CD security, REST APIs, Kubernetes, security automation, and practical delivery workflows.
+> Application Security Engineer building DevSecOps security automation, grounded in backend engineering. Focused on Secure SDLC, CI/CD security, supply-chain attestation, scoped secrets, and guardrailed agentic AI security workflows.
+
+Daud Hidayat Ramadhan is an Application Security Engineer based in Indonesia with a background in backend engineering and SOC/CISRT workflows. The portfolio documents Secure SDLC system design research, CI/CD security pipelines, supply-chain security, browser-first repository security review, and practical delivery controls.
+
+Key topics: Application Security, DevSecOps, Secure SDLC, System Design, Agentic AI Security, MCP Guardrails, CI/CD Security, SAST, SCA, SBOM, SLSA Provenance, Cosign, Sigstore, OCSF, OSCAL, OWASP ASVS, OpenBao, GitOps, Trivy, Semgrep, Syft.
 
 ## Site
 
-- Home: https://daudhr.com/
-- Projects: https://daudhr.com/projects/
-- Sitemap: https://daudhr.com/sitemap-index.xml
+- [Home](https://daudhr.com/): Portfolio overview, experience, certifications, and featured case studies
+- [Projects](https://daudhr.com/projects/): Case studies and architecture research in Application Security and DevSecOps
 
-## Key Topics
+## Projects
 
-- DevSecOps
-- Backend Engineering
-- Secure SDLC
-- CI/CD Security
-- REST API Security
-- Kubernetes Security
-- SAST
-- Dependency Scanning
-- Container Scanning
-- Secret Scanning
-- SBOM
-- Trivy
-- Semgrep
-- Syft
-- Cosign
-- Sigstore
-- SLSA Provenance
+- [SSDLC, DevSecOps & Agentic AI System Design](https://daudhr.com/projects/ssdlc-devsecops-ai-system-design/): End-to-end architecture research and system design review (POC v1.3.1) unifying shift-left planning, immutable CI/CD and supply-chain verification (SLSA, Cosign, OCSF/OSCAL), OWASP ASVS gates, OpenBao scoped secret delivery, and an MCP-guardrailed Agentic AI Sandbox
+- [RepoRx](https://daudhr.com/projects/reporx/): Browser-first repository security reviewer turning static repository signals into prioritized, evidence-backed remediation ([live demo](https://reporx.daudhr.com))
 
-## Important Pages
+## Optional
 
-- https://daudhr.com/projects/devsecops-security-scanning-pipeline/
-- https://daudhr.com/projects/self-hosted-devsecops-lab/
-- https://daudhr.com/projects/linux-security-audit-automation/
-
-## Entity
-
-Daud Hidayat Ramadhan is a DevSecOps and Backend Engineer based in Indonesia. The portfolio documents secure backend systems, Secure SDLC practices, CI/CD security pipelines, Kubernetes labs, Linux security automation, and security-aware delivery workflows.
-
-## Profiles
-
-- GitHub: https://github.com/DaudHidayatR
-- LinkedIn: https://www.linkedin.com/in/daud-hidayat-ramadhan
+- [Sitemap](https://daudhr.com/sitemap-index.xml): XML sitemap of all published pages
+- [GitHub](https://github.com/DaudHidayatR): Open-source repositories and security automation projects
+- [LinkedIn](https://www.linkedin.com/in/daud-hidayat-ramadhan): Professional profile and work history
