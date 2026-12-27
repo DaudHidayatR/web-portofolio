@@ -137,38 +137,9 @@ const siteJsonLd = {
     <link rel="icon" href="/favicon-48x48.png" type="image/png" sizes="48x48" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <meta name="generator" content={Astro.generator} />
-    <script is:inline>
-      const storedTheme = localStorage.getItem("theme");
-      const theme = storedTheme === "editorial-light" || storedTheme === "editorial-dark"
-        ? storedTheme
-        : matchMedia("(prefers-color-scheme: dark)").matches ? "editorial-dark" : "editorial-light";
-      document.documentElement.setAttribute("data-theme", theme);
-    </script>
+    <script is:inline src="/scripts/theme-init.js"></script>
     <!-- Google Analytics is loaded after the page becomes interactive to avoid competing with LCP on mobile. -->
-    <script is:inline>
-      window.dataLayer = window.dataLayer || [];
-      function gtag(){dataLayer.push(arguments);}
-
-      const loadAnalytics = () => {
-        if (document.querySelector('script[data-analytics="gtag"]')) return;
-
-        const script = document.createElement('script');
-        script.async = true;
-        script.src = 'https://www.googletagmanager.com/gtag/js?id=G-67YE3ZCP1V';
-        script.dataset.analytics = 'gtag';
-        script.onload = () => {
-          gtag('js', new Date());
-          gtag('config', 'G-67YE3ZCP1V');
-        };
-        document.head.appendChild(script);
-      };
-
-      if ('requestIdleCallback' in window) {
-        requestIdleCallback(loadAnalytics, { timeout: 2500 });
-      } else {
-        window.addEventListener('load', () => setTimeout(loadAnalytics, 1500), { once: true });
-      }
-    </script>
+    <script is:inline defer src="/scripts/analytics.js"></script>
     <title>{title}</title>
 
     <!-- Open Graph / Social Media -->

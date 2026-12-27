@@ -7,6 +7,9 @@ const certifications = (await getCollection("certifications")).sort(
 	(a, b) => b.data.issuedDate.getTime() - a.data.issuedDate.getTime(),
 );
 
+const linkedInCertificationsUrl =
+	"https://www.linkedin.com/in/daud-hidayat-ramadhan/details/certifications/";
+
 function formatIssuedDate(issuedDate: Date) {
 	return issuedDate.toLocaleDateString("en-US", {
 		month: "short",
@@ -27,7 +30,7 @@ function formatIssuedDate(issuedDate: Date) {
         Certifications
       </h2>
       <p class="editorial-secondary mt-2">
-        Formal training and professional credentials in DevSecOps, cloud, AI, and IT support.
+        Formal training and professional credentials in DevSecOps, cloud, and AI.
       </p>
     </div>
 
@@ -101,5 +104,17 @@ function formatIssuedDate(issuedDate: Date) {
         </li>
       ))}
     </ul>
+
+    <div class="mx-auto mt-8 max-w-4xl text-center">
+      <a
+        href={linkedInCertificationsUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="editorial-action-link"
+      >
+        View all credentials and details on LinkedIn
+        <ArrowUpRight class="size-4" aria-hidden="true" />
+      </a>
+    </div>
   </div>
 </section>

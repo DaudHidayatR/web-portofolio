@@ -83,20 +83,45 @@ const isDiagramImage = imageDisplay === "diagram";
 const canonicalUrl = new URL(Astro.url.pathname, origin).href;
 const projectKeywords = skills ?? [];
 const seoTitleMap: Record<string, string> = {
-	"DevSecOps Security Scanning Pipeline":
-		"DevSecOps Security Scanning Pipeline | Secure SDLC Project",
-	"Self-Hosted DevSecOps Lab":
-		"Self-Hosted DevSecOps Lab | Kubernetes Security Portfolio",
-	"Linux Security Audit Automation":
-		"Linux Security Audit Automation | Host Hardening Project",
+	"SSDLC, DevSecOps & Agentic AI System Design":
+		"SSDLC, DevSecOps & Agentic AI System Design | Architecture Review",
+	RepoRx: "RepoRx | Browser-First Repository Security Reviewer",
 };
-const seoTitle = seoTitleMap[title] ?? `${title} | DevSecOps Project`;
+const seoTitle =
+	seoTitleMap[title] ?? `${title} | AppSec & DevSecOps Case Study`;
 const languageMap: Record<string, string[]> = {
-	"DevSecOps Security Scanning Pipeline": ["Shell", "YAML"],
-	"Self-Hosted DevSecOps Lab": ["YAML", "Shell"],
-	"Linux Security Audit Automation": ["Shell", "Python"],
+	RepoRx: ["TypeScript"],
 };
 const programmingLanguage = languageMap[title] ?? skills;
+const entityId = sourceLink
+	? `${canonicalUrl}#software`
+	: `${canonicalUrl}#article`;
+const primaryEntity = sourceLink
+	? {
+			"@type": "SoftwareSourceCode",
+			"@id": entityId,
+			name: title,
+			description,
+			codeRepository: sourceLink,
+			programmingLanguage,
+			keywords: projectKeywords,
+			dateCreated: startDate.toISOString().slice(0, 10),
+			dateModified: (endDate ?? new Date()).toISOString().slice(0, 10),
+			creator: { "@id": `${origin}/#person` },
+		}
+	: {
+			"@type": "TechArticle",
+			"@id": entityId,
+			headline: title,
+			description,
+			image: ogImageUrl,
+			keywords: projectKeywords,
+			datePublished: startDate.toISOString().slice(0, 10),
+			dateModified: (endDate ?? new Date()).toISOString().slice(0, 10),
+			author: { "@id": `${origin}/#person` },
+			publisher: { "@id": `${origin}/#person` },
+			inLanguage: "en",
+		};
 const projectJsonLd = {
 	"@context": "https://schema.org",
 	"@graph": [
@@ -119,20 +144,9 @@ const projectJsonLd = {
 					}
 				: undefined,
 			author: { "@id": `${origin}/#person` },
-			about: { "@id": `${canonicalUrl}#software` },
+			about: { "@id": entityId },
 		},
-		{
-			"@type": "SoftwareSourceCode",
-			"@id": `${canonicalUrl}#software`,
-			name: title,
-			description,
-			codeRepository: sourceLink,
-			programmingLanguage,
-			keywords: projectKeywords,
-			dateCreated: startDate.toISOString().slice(0, 10),
-			dateModified: (endDate ?? new Date()).toISOString().slice(0, 10),
-			creator: { "@id": `${origin}/#person` },
-		},
+		primaryEntity,
 		{
 			"@type": "Person",
 			"@id": `${origin}/#person`,
