@@ -12,6 +12,10 @@ on:
 
 env:
   APP_DIR: .
+  BUN_VERSION: "1.5.0"
+  CONFTEST_VERSION: "0.71.1"
+  CONFTEST_SHA256: "c3f6b2a753bd56e377a1e51a95ae3e057f926f2e9139f7d5b5dfbbaf810f7985"
+  WRANGLER_VERSION: "4.177.0"
   IMAGE_NAME: ghcr.io/${{ github.repository_owner }}/web-portofolio
 
 # Default to minimum permissions.
@@ -37,103 +41,65 @@ jobs:
       security-events: write
 
     steps:
-      # ------------------------------------------------------
-      # Checkout
-      # ------------------------------------------------------
       - name: Checkout repository
-        uses: actions/checkout@v4
-
-      # ------------------------------------------------------
-      # Runtime
-      # ------------------------------------------------------
-      - name: Setup Bun
-        uses: oven-sh/setup-bun@v2
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
-          bun-version: latest
+          persist-credentials: false
 
-      # ------------------------------------------------------
-      # Dependencies
-      # ------------------------------------------------------
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version: ${{ env.BUN_VERSION }}
+
       - name: Install dependencies
         working-directory: ${{ env.APP_DIR }}
-        run: |
-          if [ -f bun.lock ]; then
-            bun install --frozen-lockfile
-          else
-            bun install
-          fi
+        run: bun install --frozen-lockfile
 
-      # ------------------------------------------------------
-      # Build
-      # ------------------------------------------------------
       - name: Build web artifact
         working-directory: ${{ env.APP_DIR }}
         run: bun run build
 
-      # ------------------------------------------------------
-      # Preserve Build Artifact
-      # ------------------------------------------------------
+      - name: Run automated security and unit tests
+        working-directory: ${{ env.APP_DIR }}
+        run: bun run test
+
       - name: Upload build artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: web-portofolio-dist
           path: dist
           if-no-files-found: error
           retention-days: 14
 
-      # ------------------------------------------------------
-      # SBOM
-      #
-      # Generate this BEFORE the blocking security gate.
-      # This means failed builds still leave useful evidence.
-      # ------------------------------------------------------
+      # Generate SBOM BEFORE the blocking security gate so failed builds still leave evidence.
       - name: Create SBOM with Syft
-        uses: anchore/sbom-action@v0
+        uses: anchore/sbom-action@e22c389904149dbc22b58101806040fa8d37a610 # v0.24.0
         with:
           path: ${{ env.APP_DIR }}
           format: spdx-json
           output-file: sbom.spdx.json
 
       - name: Upload SBOM artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: sbom-spdx
           path: sbom.spdx.json
           if-no-files-found: error
           retention-days: 14
 
-      # ------------------------------------------------------
-      # SCA REPORT
-      #
-      # Reporting != Enforcement
-      #
-      # All severities are written to SARIF.
-      # Findings do NOT fail this step.
-      # ------------------------------------------------------
+      # Reporting != Enforcement: emit all severities to SARIF without failing the pipeline.
       - name: Trivy SCA - Generate SARIF report
-        uses: aquasecurity/trivy-action@v0.36.0
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
           scan-type: fs
           scan-ref: ${{ env.APP_DIR }}
-
-          # SCA only.
-          # Secret scanning is handled separately.
           scanners: vuln
-
           format: sarif
           output: trivy-sca.sarif
-
           severity: UNKNOWN,LOW,MEDIUM,HIGH,CRITICAL
-
           ignore-unfixed: true
-
-          # Report only.
-          # Findings should not stop the pipeline here.
           exit-code: "0"
 
-      # ------------------------------------------------------
-      # Check SARIF
-      # ------------------------------------------------------
       - name: Check Trivy SCA SARIF exists
         id: sca-sarif
         if: always()
@@ -144,11 +110,7 @@ jobs:
             echo "exists=false" >> "$GITHUB_OUTPUT"
           fi
 
-      # ------------------------------------------------------
-      # Upload SARIF
-      #
-      # Skip fork PR because GITHUB_TOKEN is read-only there.
-      # ------------------------------------------------------
+      # Skip fork PRs because GITHUB_TOKEN is read-only there.
       - name: Upload Trivy SCA SARIF
         if: >-
           ${{
@@ -159,39 +121,29 @@ jobs:
               github.event.pull_request.head.repo.full_name == github.repository
             )
           }}
-        uses: github/codeql-action/upload-sarif@v4
+        uses: github/codeql-action/upload-sarif@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
         with:
           sarif_file: trivy-sca.sarif
           category: trivy-sca
 
-      # ------------------------------------------------------
-      # SCA SECURITY GATE
-      #
-      # HIGH / CRITICAL vulnerabilities stop the pipeline.
-      # ------------------------------------------------------
+      # Security gate: block HIGH and CRITICAL fixed vulnerabilities.
       - name: Trivy SCA - Security Gate
-        uses: aquasecurity/trivy-action@v0.36.0
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
           scan-type: fs
           scan-ref: ${{ env.APP_DIR }}
-
           scanners: vuln
-
           format: table
-
           severity: CRITICAL,HIGH
-
           ignore-unfixed: true
-
-          # SECURITY GATE
           exit-code: "1"
 
   # ==========================================================
   # STAGE 2
-  # SAST + Unit Test + Container Image Security
+  # SAST + Policy as Code + Container Image Security
   # ==========================================================
   software-testing:
-    name: Stage 2 - SAST, Unit Test, Image Scan
+    name: Stage 2 - SAST, Policy as Code, Image Scan
     runs-on: ubuntu-latest
 
     needs:
@@ -202,37 +154,22 @@ jobs:
       security-events: write
 
     steps:
-      # ------------------------------------------------------
-      # Checkout
-      # ------------------------------------------------------
       - name: Checkout repository
-        uses: actions/checkout@v4
-
-      # ------------------------------------------------------
-      # Runtime
-      # ------------------------------------------------------
-      - name: Setup Bun
-        uses: oven-sh/setup-bun@v2
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
-          bun-version: latest
+          persist-credentials: false
 
-      # ------------------------------------------------------
-      # Dependencies
-      # ------------------------------------------------------
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version: ${{ env.BUN_VERSION }}
+
       - name: Install dependencies
         working-directory: ${{ env.APP_DIR }}
-        run: |
-          if [ -f bun.lock ]; then
-            bun install --frozen-lockfile
-          else
-            bun install
-          fi
+        run: bun install --frozen-lockfile
 
-      # ------------------------------------------------------
-      # SAST
-      # ------------------------------------------------------
       - name: SAST scan with Semgrep
-        uses: semgrep/semgrep-action@v1
+        uses: semgrep/semgrep-action@713efdd345f3035192eaa63f56867b88e63e4e5d # v1
         with:
           config: >-
             p/default
@@ -240,34 +177,40 @@ jobs:
             p/typescript
             p/secrets
 
-      # ------------------------------------------------------
-      # Unit Test
-      # ------------------------------------------------------
-      - name: Run unit tests when present
-        working-directory: ${{ env.APP_DIR }}
+      - name: Install Conftest (checksum verified)
         run: |
-          if bun run | grep -Eq '^\s+test\b'; then
-            bun run test
-          else
-            echo "No test script found; skipping unit tests."
-          fi
+          set -euo pipefail
 
-      # ------------------------------------------------------
-      # Normalize GHCR image name
-      # ------------------------------------------------------
+          TARBALL="conftest_${CONFTEST_VERSION}_Linux_x86_64.tar.gz"
+          curl \
+            --fail \
+            --silent \
+            --show-error \
+            --location \
+            "https://github.com/open-policy-agent/conftest/releases/download/v${CONFTEST_VERSION}/${TARBALL}" \
+            --output "$TARBALL"
+
+          printf '%s  %s\n' "$CONFTEST_SHA256" "$TARBALL" | sha256sum -c -
+          tar -xzf "$TARBALL" conftest
+          sudo mv conftest /usr/local/bin/conftest
+          rm -f "$TARBALL"
+          conftest --version
+
+      - name: Policy as Code scan with Conftest
+        run: |
+          set -euo pipefail
+
+          conftest test --policy policies --namespace dockerfile Dockerfile
+          conftest test --policy policies --namespace workflows .github/workflows/*.yml
+
       - name: Set lowercase image name
         id: image
         run: |
           IMAGE="$(echo '${{ env.IMAGE_NAME }}' | tr '[:upper:]' '[:lower:]')"
           echo "name=$IMAGE" >> "$GITHUB_OUTPUT"
 
-      # ------------------------------------------------------
-      # Build container
-      #
-      # Image remains local and is scanned before Stage 3.
-      # ------------------------------------------------------
       - name: Build container image for scanning
-        uses: docker/build-push-action@v6
+        uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6.19.2
         with:
           context: .
           file: Dockerfile
@@ -275,33 +218,17 @@ jobs:
           push: false
           tags: ${{ steps.image.outputs.name }}:${{ github.sha }}
 
-      # ------------------------------------------------------
-      # IMAGE SECURITY REPORT
-      #
-      # Scan both:
-      # - OS/application vulnerabilities
-      # - secrets accidentally copied into image
-      # ------------------------------------------------------
       - name: Trivy Image - Generate SARIF report
-        uses: aquasecurity/trivy-action@v0.36.0
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
           image-ref: ${{ steps.image.outputs.name }}:${{ github.sha }}
-
           scanners: vuln,secret
-
           format: sarif
           output: trivy-image.sarif
-
           severity: UNKNOWN,LOW,MEDIUM,HIGH,CRITICAL
-
           ignore-unfixed: true
-
-          # Reporting only.
           exit-code: "0"
 
-      # ------------------------------------------------------
-      # Check image SARIF
-      # ------------------------------------------------------
       - name: Check Trivy image SARIF exists
         id: image-sarif
         if: always()
@@ -312,9 +239,6 @@ jobs:
             echo "exists=false" >> "$GITHUB_OUTPUT"
           fi
 
-      # ------------------------------------------------------
-      # Upload Image SARIF
-      # ------------------------------------------------------
       - name: Upload Trivy image SARIF
         if: >-
           ${{
@@ -325,38 +249,27 @@ jobs:
               github.event.pull_request.head.repo.full_name == github.repository
             )
           }}
-        uses: github/codeql-action/upload-sarif@v4
+        uses: github/codeql-action/upload-sarif@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
         with:
           sarif_file: trivy-image.sarif
           category: trivy-container-image
 
-      # ------------------------------------------------------
-      # IMAGE SECURITY GATE
-      #
-      # HIGH / CRITICAL vulnerabilities or serious secret
-      # findings block progression to supply-chain stage.
-      # ------------------------------------------------------
       - name: Trivy Image - Security Gate
-        uses: aquasecurity/trivy-action@v0.36.0
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
           image-ref: ${{ steps.image.outputs.name }}:${{ github.sha }}
-
           scanners: vuln,secret
-
           format: table
-
           severity: CRITICAL,HIGH
-
           ignore-unfixed: true
-
           exit-code: "1"
 
   # ==========================================================
   # STAGE 3
-  # Policy as Code + Supply Chain Security
+  # Supply Chain Security (SLSA Provenance + Image Signing)
   # ==========================================================
   supply-chain-state:
-    name: Stage 3 - PaC, SLSA, Image Signing
+    name: Stage 3 - SLSA Provenance & Image Signing
     runs-on: ubuntu-latest
 
     needs:
@@ -372,169 +285,49 @@ jobs:
       attestations: write
 
     steps:
-      # ------------------------------------------------------
-      # Checkout
-      # ------------------------------------------------------
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
 
-      # ------------------------------------------------------
-      # Normalize image name
-      # ------------------------------------------------------
       - name: Set lowercase image name
         id: image
         run: |
           IMAGE="$(echo '${{ env.IMAGE_NAME }}' | tr '[:upper:]' '[:lower:]')"
           echo "name=$IMAGE" >> "$GITHUB_OUTPUT"
 
-      # ======================================================
-      # Policy as Code - Conftest / OPA
-      # ======================================================
-      - name: Install Conftest
-        run: |
-          set -euo pipefail
-
-          CONFTEST_VERSION="0.56.0"
-          CONFTEST_TARBALL="conftest_${CONFTEST_VERSION}_Linux_x86_64.tar.gz"
-
-          curl \
-            --fail \
-            --silent \
-            --show-error \
-            --location \
-            "https://github.com/open-policy-agent/conftest/releases/download/v${CONFTEST_VERSION}/${CONFTEST_TARBALL}" \
-            --output conftest.tar.gz
-
-          tar -xzf conftest.tar.gz conftest
-
-          sudo mv conftest /usr/local/bin/conftest
-
-          conftest --version
-
-      - name: PaC scan with Conftest when policies exist
-        run: |
-          set -euo pipefail
-
-          if compgen -G "policies/*.rego" > /dev/null; then
-
-            mapfile -d '' resources < <(
-              find . \
-                -type f \
-                \( \
-                  -name '*.yaml' \
-                  -o -name '*.yml' \
-                  -o -name '*.json' \
-                \) \
-                -not -path './node_modules/*' \
-                -not -path './dist/*' \
-                -not -path './.astro/*' \
-                -not -path './.git/*' \
-                -not -path './policies/*' \
-                -print0
-            )
-
-            if [ "${#resources[@]}" -gt 0 ]; then
-              conftest test \
-                --policy policies \
-                "${resources[@]}"
-            else
-              echo "No resources found for Conftest."
-            fi
-
-          else
-            echo "No Rego policies found in policies/*.rego; skipping Conftest."
-          fi
-
-      # ======================================================
-      # Policy as Code - Kyverno
-      # ======================================================
-      - name: Install Kyverno CLI
-        uses: kyverno/action-install-cli@v0.2.0
-
-      - name: PaC scan with Kyverno when policies exist
-        run: |
-          set -euo pipefail
-
-          if compgen -G "kyverno-policies/*.yaml" > /dev/null ||
-             compgen -G "kyverno-policies/*.yml" > /dev/null; then
-
-            mapfile -t resources < <(
-              find . \
-                -type f \
-                \( \
-                  -name '*.yaml' \
-                  -o -name '*.yml' \
-                \) \
-                -not -path './node_modules/*' \
-                -not -path './dist/*' \
-                -not -path './.astro/*' \
-                -not -path './.git/*' \
-                -not -path './kyverno-policies/*'
-            )
-
-            if [ "${#resources[@]}" -gt 0 ]; then
-
-              kyverno apply kyverno-policies \
-                --resource "${resources[@]}"
-
-            else
-              echo "No YAML resources found for Kyverno."
-            fi
-
-          else
-            echo "No Kyverno policies found in kyverno-policies/; skipping Kyverno."
-          fi
-
-      # ======================================================
-      # Container Supply Chain
-      # ======================================================
       - name: Setup Docker Buildx
-        uses: docker/setup-buildx-action@v3
+        uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3.12.0
 
       - name: Login to GHCR
-        uses: docker/login-action@v3
+        uses: docker/login-action@c94ce9fb468520275223c153574b00df6fe4bcc9 # v3.7.0
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
-      # ------------------------------------------------------
-      # Build + Push
-      #
-      # SHA is immutable/referenceable.
-      # latest remains convenience tag only.
-      # ------------------------------------------------------
       - name: Build and push image with provenance and SBOM
         id: push
-        uses: docker/build-push-action@v6
+        uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6.19.2
         with:
           context: .
           file: Dockerfile
-
           push: true
-
           provenance: true
           sbom: true
-
           tags: |
             ${{ steps.image.outputs.name }}:${{ github.sha }}
             ${{ steps.image.outputs.name }}:latest
 
-      # ------------------------------------------------------
-      # GitHub Build Provenance Attestation
-      # ------------------------------------------------------
       - name: Create SLSA provenance attestation
-        uses: actions/attest-build-provenance@v2
+        uses: actions/attest-build-provenance@e8998f949152b193b063cb0ec769d69d929409be # v2.4.0
         with:
           subject-name: ${{ steps.image.outputs.name }}
           subject-digest: ${{ steps.push.outputs.digest }}
           push-to-registry: true
 
-      # ------------------------------------------------------
-      # Sigstore / Cosign
-      # ------------------------------------------------------
       - name: Install Cosign
-        uses: sigstore/cosign-installer@v3
+        uses: sigstore/cosign-installer@398d4b0eeef1380460a10c8013a76f728fb906ac # v3.9.1
 
       - name: Sign image with Cosign keyless Sigstore
         env:
@@ -566,18 +359,17 @@ jobs:
       contents: read
 
     steps:
-      # ------------------------------------------------------
-      # Retrieve the exact web artifact created in Stage 1.
-      # ------------------------------------------------------
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version: ${{ env.BUN_VERSION }}
+
       - name: Download build artifact
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with:
           name: web-portofolio-dist
           path: dist
 
-      # ------------------------------------------------------
-      # Validate deployment configuration
-      # ------------------------------------------------------
       - name: Validate Cloudflare configuration
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
@@ -601,9 +393,6 @@ jobs:
             exit 1
           }
 
-      # ------------------------------------------------------
-      # Deploy
-      # ------------------------------------------------------
       - name: Deploy to Cloudflare Pages
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
@@ -612,11 +401,11 @@ jobs:
         run: |
           set -euo pipefail
 
-          npx --yes wrangler@latest \
+          bunx --yes "wrangler@${WRANGLER_VERSION}" \
             pages project create "$CLOUDFLARE_PROJECT_NAME" \
             --production-branch "$GITHUB_REF_NAME" || true
 
-          npx --yes wrangler@latest \
+          bunx --yes "wrangler@${WRANGLER_VERSION}" \
             pages deploy dist \
             --project-name "$CLOUDFLARE_PROJECT_NAME" \
             --branch "$GITHUB_REF_NAME"

@@ -4,6 +4,15 @@ dist
 .git
 .gitignore
 .github
+backup
+policies
+.env
+.env.*
+.pre-commit-config.yaml
+.yamllint.yaml
+README.md
+SECURITY.md
+LICENSE
 npm-debug.log*
 bun-error.log*
 .DS_Store
