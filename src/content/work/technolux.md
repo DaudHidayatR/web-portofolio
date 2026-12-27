@@ -13,6 +13,6 @@ skills:
   - Go
   - Database Optimization
 ---
-- Maintained and enhanced legacy KUI scholarship service backend supporting student scholarship disbursement operations.
+- Maintained and enhanced legacy KUI scholarship service backend (PHP/Laravel, Go) supporting student scholarship disbursement operations for 500+ students across 5+ programs.
 - Developed REST API endpoints for scholarship application workflows, including core business logic and internal system integration.
 - Optimized database queries and API response patterns to improve reliability and maintainability for production scholarship services.

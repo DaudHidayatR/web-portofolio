@@ -38,6 +38,11 @@ skills:
   - System Design
   - Agentic AI Security
   - MCP Guardrails
+  - Web Penetration Testing
+  - DAST
+  - RAG
+  - Strix AI
+  - ARTEX
   - SLSA & Sigstore
   - OSCAL & OCSF
   - OpenBao
@@ -72,7 +77,7 @@ Once code enters the repository, every change progresses through a structured 7-
 | **3. Supply Chain** | Policy as Code (**Conftest + Kyverno**), **SLSA Provenance**, keyless image signing (**Cosign + Sigstore**), and Compliance as Code (**OCSF + OSCAL**). | Sends signed attestations & normalized compliance records. |
 | **4. Deploy Development (`Dev`)** | Protected branch, Pull Request required, immutable `Tag@Digest` (`commit sha / rc`), and automated `Pass / Block` deploy gate. | GitOps sync into **Development env**. |
 | **5. Deploy Staging (`Staging`)** | Protected branch, Pull Request required, immutable `Tag@Digest` (`Alpha/Beta`), PM bot approval check, and deploy gate. | GitOps sync into **Staging env**. |
-| **6. Security Assessment** | Threat modeling, DAST & manual pentest, AI Audit Security (bot event), OWASP **ASVS L1 / L2** checklist, and explicit `Pass / Excepted / Fail` verdict. | Targets isolated **Pentest Sandbox env** and archives assessment evidence. |
+| **6. Security Assessment** | Threat modeling, DAST & manual pentest, authorized AI-assisted web pentesting (**Strix AI**, **ARTEX**), AI Audit Security (bot event), OWASP **ASVS L1 / L2** checklist, and explicit `Pass / Excepted / Fail` verdict. | Targets isolated **Pentest Sandbox env** and archives assessment evidence. |
 | **7. Deploy Production (`main/master`)** | Protected branch, Pull Request required, immutable `Tag@Digest` (`v`), multi-party bot approval (**PM + Infra Team + SOC Team**), and final deploy gate. | GitOps sync into **Production env**. |
 
 ### 3. Unprivileged Infrastructure, Evidence & Scoped Secrets
@@ -88,8 +93,8 @@ All runtime workloads and security support services run inside an **Unprivileged
 
 A defining addition in v1.3.1 is isolating multi-agent AI workflows behind an explicit **AI Control Plane**:
 
-- **Agentic Sandbox (`Agentic AI Orchestrator`):** Coordinates specialized security and quality agents—**AI Agent Advisor**, **AI Agent QA**, **AI Agent Security Red Team**, **AI Agent Security Blue Team**, and **AI Agent Security Researcher Team**—inside a dedicated sandbox boundary.
-- **Mandatory Mediation (`MCP + AI Guardrails`):** Agents do not query production systems or hold raw secrets directly. Every interaction with **Artifact Storage**, **RAG and Memory**, and external tools passes through **MCP + AI Guardrails**.
+- **Agentic Sandbox (`Agentic AI Orchestrator`):** Coordinates specialized security and quality agents—**AI Agent Advisor**, **AI Agent QA**, **AI Agent Security Red Team** (evaluating authorized web pentesting workflows with **Strix AI** and **ARTEX** inside isolated targets), **AI Agent Security Blue Team**, and **AI Agent Security Researcher Team**—inside a dedicated sandbox boundary.
+- **Mandatory Mediation (`MCP + AI Guardrails`):** Agents do not query production systems or hold raw secrets directly. Every interaction with **Artifact Storage**, **RAG and Memory** (grounding pentest context, findings correlation, and remediation guidance via Retrieval-Augmented Generation), and external tools passes through **MCP + AI Guardrails**.
 - **Scoped Tool Adapters:** External actions execute through least-privilege **Tool Adapters** whose credentials are provisioned on demand by **OpenBao**, ensuring compromised prompts cannot escalate to arbitrary infrastructure access.
 
 ---

@@ -2,9 +2,9 @@
 
 > Application Security Engineer building DevSecOps security automation, grounded in backend engineering. Focused on Secure SDLC, CI/CD security, supply-chain attestation, scoped secrets, and guardrailed agentic AI security workflows.
 
-Daud Hidayat Ramadhan is an Application Security Engineer based in Indonesia with a background in backend engineering and SOC/CISRT workflows. The portfolio documents Secure SDLC system design research, CI/CD security pipelines, supply-chain security, browser-first repository security review, and practical delivery controls.
+Daud Hidayat Ramadhan is an Application Security Engineer based in Indonesia with a background in backend engineering and SOC/CSIRT workflows. The portfolio documents Secure SDLC system design research, CI/CD security pipelines, supply-chain security, browser-first repository security review, and practical delivery controls.
 
-Key topics: Application Security, DevSecOps, Secure SDLC, System Design, Agentic AI Security, MCP Guardrails, CI/CD Security, SAST, SCA, SBOM, SLSA Provenance, Cosign, Sigstore, OCSF, OSCAL, OWASP ASVS, OpenBao, GitOps, Trivy, Semgrep, Syft.
+Key topics: Application Security, DevSecOps, Secure SDLC, System Design, Agentic AI Security, MCP Guardrails, Web Penetration Testing, DAST, RAG, Strix AI, ARTEX, CI/CD Security, SAST, SCA, SBOM, SLSA Provenance, Cosign, Sigstore, OCSF, OSCAL, OWASP ASVS, OpenBao, GitOps, Trivy, Semgrep, Syft.
 
 ## Site
 
@@ -13,7 +13,7 @@ Key topics: Application Security, DevSecOps, Secure SDLC, System Design, Agentic
 
 ## Projects
 
-- [SSDLC, DevSecOps & Agentic AI System Design](https://daudhr.com/projects/ssdlc-devsecops-ai-system-design/): End-to-end architecture research and system design review (POC v1.3.1) unifying shift-left planning, immutable CI/CD and supply-chain verification (SLSA, Cosign, OCSF/OSCAL), OWASP ASVS gates, OpenBao scoped secret delivery, and an MCP-guardrailed Agentic AI Sandbox
+- [SSDLC, DevSecOps & Agentic AI System Design](https://daudhr.com/projects/ssdlc-devsecops-ai-system-design/): End-to-end architecture research and system design review (POC v1.3.1) unifying shift-left planning, immutable CI/CD and supply-chain verification (SLSA, Cosign, OCSF/OSCAL), OWASP ASVS gates, OpenBao scoped secret delivery, and an MCP-guardrailed Agentic AI Sandbox evaluating authorized web pentesting workflows with Strix AI, ARTEX, and RAG
 - [RepoRx](https://daudhr.com/projects/reporx/): Browser-first repository security reviewer turning static repository signals into prioritized, evidence-backed remediation ([live demo](https://reporx.daudhr.com))
 
 ## Optional
